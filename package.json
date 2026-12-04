@@ -1,0 +1,6 @@
+{
+  "name": "qoder-bugbot",
+  "private": true,
+  "type": "module",
+  "description": "Small order API used to try Bugbot reviews."
+}
