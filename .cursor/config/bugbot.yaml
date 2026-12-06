@@ -18,4 +18,4 @@ prSummary:
   riskScore: true
 
 autofix:
-  mode: disabled # disabled | newBranch | existingBranch
+  mode: existingBranch # disabled | newBranch | existingBranch
