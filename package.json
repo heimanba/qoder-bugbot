@@ -2,5 +2,11 @@
   "name": "qoder-bugbot",
   "private": true,
   "type": "module",
-  "description": "Small order API used to try Bugbot reviews."
+  "description": "Small order API used to try Bugbot reviews.",
+  "scripts": {
+    "test": "node --test tests/*.test.ts"
+  },
+  "engines": {
+    "node": ">=23.6.0"
+  }
 }
