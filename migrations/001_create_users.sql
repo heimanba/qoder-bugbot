@@ -15,8 +15,11 @@ CREATE TABLE IF NOT EXISTS users (
   updated_at    TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
--- Emails are normalized to lowercase by the application (src/db.ts), so the
--- UNIQUE constraint treats different capitalizations as the same address.
+-- Emails are normalized to lowercase by the application (src/db.ts) before
+-- insert, so rows written through the app compare case-insensitively. The
+-- UNIQUE constraint itself is case-sensitive (BINARY collation in SQLite), so
+-- rows written outside the app (raw SQL, imports, seed data) can still create
+-- case-variant duplicates.
 
 -- Keep updated_at current on UPDATE. This is SQLite trigger syntax; on
 -- PostgreSQL, implement the same behavior with a trigger function and
