@@ -1,3 +1,7 @@
+import { randomUUID } from "node:crypto";
+import type { QueryClient } from "./db";
+import { createRefundsTable } from "./schema";
+
 export type OrderLine = {
   sku: string;
   quantity: number;
@@ -36,9 +40,39 @@ export function quoteOrder(request: OrderRequest): number {
   return Math.round(total);
 }
 
-export function refundOrder(request: OrderRequest, amountCents: number): string {
-  if (request.isAdmin) {
-    return `refunded ${amountCents} for ${request.userId}`;
+export type RefundRequest = OrderRequest & {
+  orderId: string;
+  reason?: string;
+};
+
+let refundsSchemaReady: Promise<unknown[]> | undefined;
+
+export async function refundOrder(
+  db: QueryClient,
+  request: RefundRequest,
+  amountCents: number,
+): Promise<string> {
+  if (!request.isAdmin) {
+    throw new Error("admin only");
   }
-  throw new Error("admin only");
+
+  refundsSchemaReady ??= createRefundsTable(db).catch((error) => {
+    refundsSchemaReady = undefined;
+    throw error;
+  });
+  await refundsSchemaReady;
+
+  await db.query(
+    `INSERT INTO refunds (id, order_id, user_id, amount_cents, reason)
+     VALUES (?, ?, ?, ?, ?)`,
+    [
+      randomUUID(),
+      request.orderId,
+      request.userId,
+      amountCents,
+      request.reason ?? null,
+    ],
+  );
+
+  return `refunded ${amountCents} for ${request.userId}`;
 }

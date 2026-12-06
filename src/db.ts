@@ -1,5 +1,5 @@
 export type QueryClient = {
-  query: (sql: string) => Promise<unknown[]>;
+  query: (sql: string, params?: unknown[]) => Promise<unknown[]>;
 };
 
 export async function loadOrders(db: QueryClient, userId: string) {
