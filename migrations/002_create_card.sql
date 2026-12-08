@@ -8,6 +8,9 @@
 -- Apply with your database client/migration runner before deploying code that
 -- reads or writes card.
 
+-- Each row is one saved card: a payment-provider token plus the display-safe
+-- metadata needed to show it to its owner. Callers assign the id; every other
+-- column follows the comments below.
 CREATE TABLE IF NOT EXISTS card (
   -- Caller-assigned id; the table does not generate one.
   id             TEXT      PRIMARY KEY NOT NULL,
@@ -15,7 +18,8 @@ CREATE TABLE IF NOT EXISTS card (
   -- the application is responsible for keeping this value valid.
   user_id        TEXT      NOT NULL,
   -- Payment-provider token (e.g. a Stripe payment-method id). This is the
-  -- only handle to the card; never store the full number.
+  -- only handle to the card; never store the full number. A token belongs to
+  -- exactly one user, which the UNIQUE constraint enforces.
   provider_token TEXT      NOT NULL UNIQUE,
   -- Card network, for display only.
   brand          TEXT      NOT NULL
@@ -34,7 +38,9 @@ CREATE TABLE IF NOT EXISTS card (
   exp_year       INTEGER   NOT NULL
                            CHECK (exp_year BETWEEN 2000 AND 9999
                                   AND typeof(exp_year) = 'integer'),
-  -- 0/1 because SQLite has no boolean type.
+  -- Marks the user's default payment method. 0/1 because SQLite has no
+  -- boolean type. The partial index below allows at most one default card
+  -- per user; a brand-new card is not the default unless the caller says so.
   is_default     INTEGER   NOT NULL DEFAULT 0
                            CHECK (is_default IN (0, 1)),
   -- Insert time; the DEFAULT covers callers that don't supply one.
